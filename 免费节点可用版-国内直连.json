@@ -1,0 +1,86 @@
+{
+  "log": { "level": "warn", "timestamp": true },
+  "dns": {
+    "servers": [
+      { "type": "https", "tag": "remote", "server": "1.1.1.1", "detour": "proxy" },
+      { "type": "local", "tag": "local" }
+    ],
+    "rules": [
+      { "rule_set": ["geosite-cn"], "server": "local" }
+    ],
+    "final": "remote"
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "address": ["172.19.0.1/30"],
+      "mtu": 9000,
+      "auto_route": true,
+      "strict_route": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "vmess", "tag": "英国",
+      "server": "82.153.62.44", "server_port": 1270,
+      "uuid": "5c040f1d-45db-43bd-8d46-e4950e433735", "security": "auto", "alter_id": 0,
+      "tls": { "enabled": true, "server_name": "xmfhlpy.com", "insecure": true }
+    },
+    {
+      "type": "vmess", "tag": "美国",
+      "server": "64.204.147.251", "server_port": 1270,
+      "uuid": "5c040f1d-45db-43bd-8d46-e4950e433735", "security": "auto", "alter_id": 0,
+      "tls": { "enabled": true, "server_name": "xmfhlpy.com", "insecure": true }
+    },
+    {
+      "type": "vless", "tag": "瑞典",
+      "server": "piracy-android.video-streams.org", "server_port": 443,
+      "uuid": "d2285863-72f2-4ba5-8046-21f5066877ab",
+      "transport": { "type": "ws", "path": "/ws", "headers": { "Host": "piracy-android.video-streams.org" } },
+      "tls": {
+        "enabled": true, "server_name": "piracy-android.video-streams.org",
+        "alpn": ["http/1.1"], "utls": { "enabled": true, "fingerprint": "chrome" }
+      }
+    },
+    {
+      "type": "vmess", "tag": "伊朗",
+      "server": "151.244.213.33", "server_port": 11371,
+      "uuid": "5c040f1d-45db-43bd-8d46-e4950e433735", "security": "auto", "alter_id": 0,
+      "tls": { "enabled": true, "server_name": "xmfhlpy.com", "insecure": true }
+    },
+    {
+      "type": "selector", "tag": "proxy",
+      "outbounds": ["auto", "英国", "美国", "瑞典", "伊朗"],
+      "default": "auto"
+    },
+    {
+      "type": "urltest", "tag": "auto",
+      "outbounds": ["英国", "美国", "瑞典", "伊朗"],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "5m",
+      "tolerance": 50
+    },
+    { "type": "direct", "tag": "direct" }
+  ],
+  "route": {
+    "rule_set": [
+      {
+        "type": "local", "tag": "geosite-cn", "format": "binary",
+        "path": "C:\\ProgramData\\sing-box\\ruleset\\geosite-cn.srs"
+      },
+      {
+        "type": "local", "tag": "geoip-cn", "format": "binary",
+        "path": "C:\\ProgramData\\sing-box\\ruleset\\geoip-cn.srs"
+      }
+    ],
+    "rules": [
+      { "rule_set": ["geosite-cn"], "outbound": "direct" },
+      { "ip_is_private": true, "outbound": "direct" },
+      { "rule_set": ["geoip-cn"], "outbound": "direct" }
+    ],
+    "final": "proxy",
+    "default_domain_resolver": "remote",
+    "auto_detect_interface": true
+  }
+}
